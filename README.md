@@ -1,6 +1,6 @@
 # 🌍 NewYearGlobe — New Year, one planet, countless time zones
 
-### A SharaMine side-project · v2.0.0 · Explore the moment midnight reaches Earth
+### Explore the moment midnight reaches Earth
 
 > **One planet. Many midnights.**  
 > Spin a neon Earth, choose a point anywhere on its surface, and discover when that place welcomes the Gregorian New Year.
@@ -161,11 +161,3 @@ Deep midnight navy, simplified flat-color violet and cyan landmasses, a restrain
 *Wherever midnight finds you, the planet keeps turning.*
 
 </div>
-
-
-## v2.0.1 — Liquid Glass refresh
-
-- Removed all music playback controls and audio synthesis.
-- Replaced the busy globe artwork with a cleaner, flat-color minimalist map in violet and cyan.
-- Applied a Liquid Glass visual system to the top bar, map controls, selected-place panel, information drawer, notifications and banners.
-- Moved the SharaMine logo and website link into the bottom information banner.
