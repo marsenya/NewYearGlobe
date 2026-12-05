@@ -98,16 +98,15 @@
   function locateMe(){if(!navigator.geolocation){showToast(t('geoUnsupported'));return}$('#geoNudge').hidden=true;navigator.geolocation.getCurrentPosition(pos=>{userMarker={lat:pos.coords.latitude,lng:pos.coords.longitude};markerUpdate();selectLocation(userMarker.lat,userMarker.lng,'geo');showToast(t('geoSuccess'))},()=>showToast(t('geoDenied')),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
   function clearSelection(){selectedPlace=null;selectedMarker=null;markerUpdate();$('#selectedBanner').hidden=true}
 
-  // Minimalist, flat-color map texture in the site's violet/cyan palette.
+  // Crisp, high-resolution dark Earth texture. No glow filters over the map.
   function globeTexture(){
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024"><defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25234b"/><stop offset="1" stop-color="#111c38"/></linearGradient><linearGradient id="land" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#b6a5ff"/><stop offset="1" stop-color="#69dce8"/></linearGradient></defs><rect width="2048" height="1024" fill="url(#sea)"/><g fill="url(#land)" stroke="#d8d1ff" stroke-opacity=".42" stroke-width="3" stroke-linejoin="round"><path d="M145 185 235 130 330 122 405 157 462 205 430 255 375 278 342 333 298 360 280 420 235 448 208 400 180 352 150 300 115 260Z"/><path d="m420 470 62 18 42 66-12 92-34 84-19 95-39 65-29-56 8-82-29-72 14-89Z"/><path d="m740 184 78-40 91 16 48 35 81-8 73 31 73-7 78 36 67 51-35 46-76-5-42 42-67-13-42 40-62-17-46 31-48-36-55 11-44-42-61-8-29-53-57-19-24-54-47-15Z"/><path d="m905 415 75-26 74 27 52 63-12 79-43 72-18 81-46 76-49 22-34-56-7-86-38-64 7-93Z"/><path d="m1268 244 70-42 98 18 52 49 87 5 52 44-28 40-76 9-42 48-65-9-40 42-55-28-35-60-55-30-22-62Z"/><path d="m1640 610 49-24 53 30 11 48-49 34-51-25Z"/><path d="m1795 730 42-23 37 21-10 42-45 16Z"/></g><g fill="#f2efff" opacity=".18"><circle cx="520" cy="245" r="5"/><circle cx="1015" cy="310" r="5"/><circle cx="1370" cy="290" r="5"/><circle cx="1450" cy="690" r="4"/></g></svg>`;
-    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    return 'https://unpkg.com/three-globe/example/img/earth-dark.jpg';
   }
   function initializeGlobe(){
     const host=$('#globeViz');if(typeof window.Globe!=='function'){globeFailed();return}
     try{
       globe=new window.Globe(host,{animateIn:!reduceMotion,waitForGlobeReady:true,rendererConfig:{antialias:true,alpha:true,powerPreference:'high-performance'}})
-        .globeImageUrl(globeTexture()).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#8d82df').atmosphereAltitude(.105).showGraticules(false)
+        .globeImageUrl(globeTexture()).backgroundColor('rgba(0,0,0,0)').showAtmosphere(false).showGraticules(false).globeCurvatureResolution(160)
         .onGlobeClick(({lat,lng})=>selectLocation(lat,lng,'globe'))
         .onGlobeReady(()=>{globe.pointOfView({lat:16,lng:12,altitude:2.35},0);const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=125;c.maxDistance=520;c.rotateSpeed=.62}$('#globeStatus').textContent='✦  '+t('globeReady');finishLoading()});
       const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=125;c.maxDistance=520;c.rotateSpeed=.62}

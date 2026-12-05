@@ -33,3 +33,20 @@ html[dir="rtl"] .selected-foot,html[dir="rtl"] .drawer-content{text-align:right}
 .secret-card{background:linear-gradient(145deg,rgba(40,37,83,.82),rgba(15,35,56,.84))!important;border-color:rgba(255,255,255,.22)!important;backdrop-filter:blur(30px) saturate(175%)}
 @media(max-width:700px){.info-banner{left:10px;bottom:calc(10px + var(--safe-bottom));transform:none;width:calc(100vw - 20px);min-height:58px;border-radius:20px}.info-open{height:48px;padding:5px 8px;gap:8px}.banner-creator{height:42px;padding:0 7px;gap:5px;font-size:8px}.banner-creator img{width:23px;height:23px}.info-banner strong{font-size:8px}.info-banner small{font-size:7px}.info-banner-icon{width:29px;height:29px}.selected-banner{bottom:calc(80px + var(--safe-bottom))}}
 @media(max-width:380px){.banner-creator span{display:none}.banner-creator{padding:0 8px}.info-banner{gap:0}.info-open{gap:6px}}
+
+/* Globe clarity: keep the Earth crisp; remove the oversized soft halo. */
+.globe-viz canvas{image-rendering:auto;filter:none!important}
+.globe-aura{width:min(70vw,760px);background:radial-gradient(circle,rgba(119,91,255,.075),rgba(36,194,215,.025) 52%,transparent 72%);filter:blur(8px)}
+.stage-vignette{background:radial-gradient(ellipse at center,transparent 52%,rgba(4,5,15,.08) 78%,rgba(4,5,15,.42) 100%)}
+
+/* The SharaMine destination lives inside the information drawer, not on the closed banner. */
+.banner-creator{display:none!important}
+.drawer-footer{gap:14px;flex-wrap:wrap}
+.drawer-creator{display:inline-flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid rgba(232,233,255,.17);border-radius:13px;background:rgba(255,255,255,.055);color:var(--white);text-decoration:none;letter-spacing:0;transition:background .2s,border-color .2s}
+.drawer-creator:hover{background:rgba(255,255,255,.11);border-color:rgba(104,228,237,.4)}
+.drawer-creator img{width:30px;height:30px;object-fit:contain;border-radius:8px}
+.drawer-creator span{display:grid;gap:3px}
+.drawer-creator b{font:700 10px var(--sans)}
+.drawer-creator small{font:8px var(--mono);color:var(--muted)}
+.drawer-creator strong{font:14px var(--mono);color:var(--cyan)}
+@media(max-width:700px){.drawer-creator{padding:7px 9px}.drawer-creator img{width:27px;height:27px}}
