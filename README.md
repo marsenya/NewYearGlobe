@@ -77,10 +77,6 @@ To attach the site to a Telegram bot:
 
 The website remains usable as a normal standalone page if it is not opened in Telegram.
 
-## 🎵 Music and sound
-
-No audio is played or requested by the website.
-
 ## 🚀 Publish with GitHub Actions
 
 The repository includes `.github/workflows/deploy.yml`.
