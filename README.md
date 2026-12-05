@@ -1,6 +1,8 @@
 # 🌍 NewYearGlobe: NEW YEAR AROUND THE WORLD
 ### «Новый год — один, часовых поясов — много»
 
+The README is written entirely in Russian. To understand what is written, use the translator! :)
+
 > **Одно нажатие — и ты уже в другом времени.**  
 > Интерактивное путешествие по планете, чтобы узнать, когда именно выбранное место встретит Новый год.
 
