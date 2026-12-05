@@ -9,7 +9,7 @@
 
 ---
 
-## ✨ What's new in v2.0.0
+## ✨ What's going on?
 
 - **A full-screen globe stage** — the planet is now the main interface, not a card inside a long page.
 - **A stylized neon Earth** — custom violet, indigo and cyan map texture replaces the realistic satellite look.
