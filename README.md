@@ -20,7 +20,7 @@
 - **Ten interface languages** — Russian, English, Spanish, French, German, Portuguese, Chinese, Japanese, Arabic and Hindi.
 - **A subtle location prompt** — visitors can dismiss it and continue without sharing their location.
 - **Telegram Mini App support** — Telegram WebApp initialization, viewport expansion, theme colors, safe-area spacing and haptic feedback when available.
-- **Original ambient chime music** — generated in the browser with Web Audio oscillators. No commercial recording or third-party song is used. Playback starts only after the visitor taps the music button.
+- **Silent experience** — no music player, audio stream or sound effects are included.
 - **Worldwide New Year notifications** — the app schedules a small toast for the next Gregorian January 1 midnight reached by an IANA time zone.
 - **Cultural calendar note** — the information drawer explains that Lunar New Year, Nowruz, Islamic New Year, Rosh Hashanah and Ethiopian New Year follow other calendars or dates.
 - **Animated loading screen, stars, snow and transitions** — with reduced-motion support.
@@ -73,13 +73,13 @@ To attach the site to a Telegram bot:
 1. Publish the site over HTTPS.
 2. Open **@BotFather** and configure a Web App button or menu button for your bot.
 3. Use the published GitHub Pages URL as the Web App URL.
-4. Open the Mini App on a phone and test globe gestures, location permission and audio playback.
+4. Open the Mini App on a phone and test globe gestures, location permission and the Liquid Glass layout.
 
 The website remains usable as a normal standalone page if it is not opened in Telegram.
 
 ## 🎵 Music and sound
 
-The music is generated locally in the browser with the Web Audio API from simple oscillator tones and synthesized chimes. There are no linked MP3 files, sampled songs or external music streams. The visitor must tap the music button to start playback because browsers generally block autoplay with sound.
+No audio is played or requested by the website.
 
 ## 🚀 Publish with GitHub Actions
 
@@ -120,7 +120,7 @@ NewYearGlobe/
 
 - `index.html` — full-screen interface, drawer, selected-place banner, language selector and Telegram bridge.
 - `style.css` — neon globe UI, responsive layout, glass panels, snow, loader and motion effects.
-- `app.js` — globe setup, translations, geolocation, time-zone calculations, worldwide notifications and synthesized music.
+- `app.js` — globe setup, translations, geolocation, time-zone calculations, worldwide notifications and Liquid Glass interface behavior.
 - `.github/workflows/deploy.yml` — automatic GitHub Pages deployment.
 
 ## 🔌 External libraries and services
@@ -145,11 +145,11 @@ NewYearGlobe/
 - Geolocation is requested only after the visitor chooses **Find my location** or accepts the small location prompt.
 - Coordinates are kept in page memory for the current session and are not written to local storage by this app.
 - Reverse-geocoding requests send the chosen latitude and longitude to OpenStreetMap Nominatim. Review [Nominatim's usage policy](https://operations.osmfoundation.org/policies/nominatim/) for its service terms.
-- Music is synthesized locally and no audio is uploaded.
+- The app does not request microphone access or play audio.
 
 ## 🎨 Design direction
 
-Deep midnight navy, ultraviolet landmasses, cyan coastlines, violet atmosphere, glassmorphism and a quiet starfield. The globe stays in focus; the supporting information waits in the bottom drawer.
+Deep midnight navy, simplified flat-color violet and cyan landmasses, a restrained atmosphere, and a Liquid Glass interface with translucent layered surfaces, soft highlights and blur. The globe stays in focus; the supporting information waits in the bottom drawer.
 
 ---
 
@@ -161,3 +161,11 @@ Deep midnight navy, ultraviolet landmasses, cyan coastlines, violet atmosphere, 
 *Wherever midnight finds you, the planet keeps turning.*
 
 </div>
+
+
+## v2.0.1 — Liquid Glass refresh
+
+- Removed all music playback controls and audio synthesis.
+- Replaced the busy globe artwork with a cleaner, flat-color minimalist map in violet and cyan.
+- Applied a Liquid Glass visual system to the top bar, map controls, selected-place panel, information drawer, notifications and banners.
+- Moved the SharaMine logo and website link into the bottom information banner.

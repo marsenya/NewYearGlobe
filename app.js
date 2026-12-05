@@ -25,9 +25,6 @@
   let toastTimer = null;
   let notificationTimer = null;
   let worldEventTimer = null;
-  let audioContext = null;
-  let musicInterval = null;
-  let musicEnabled = false;
   let lastReverseLookup = 0;
   let lastWorldEvent = 0;
   const reverseCache = new Map();
@@ -45,7 +42,6 @@
     $$('[data-i18n]').forEach(node => { const key=node.dataset.i18n; if(i18n[lang][key]) node.textContent=i18n[lang][key]; });
     $('#deviceZone').textContent = t('deviceTimeShort') + ' · ' + deviceZoneLabel();
     $('#drawerDeviceZone').textContent = deviceZoneLabel();
-    $('#soundButton').setAttribute('aria-label',t('soundLabel'));
     if(selectedPlace){
       $('#placeCountry').textContent = selectedPlace.country || sourceLabel(selectedPlace.source);
       $('#placeTarget').textContent = `${t('target')} ${selectedPlace.targetYear || ''} · ${selectedPlace.timeZone}`;
@@ -102,16 +98,16 @@
   function locateMe(){if(!navigator.geolocation){showToast(t('geoUnsupported'));return}$('#geoNudge').hidden=true;navigator.geolocation.getCurrentPosition(pos=>{userMarker={lat:pos.coords.latitude,lng:pos.coords.longitude};markerUpdate();selectLocation(userMarker.lat,userMarker.lng,'geo');showToast(t('geoSuccess'))},()=>showToast(t('geoDenied')),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
   function clearSelection(){selectedPlace=null;selectedMarker=null;markerUpdate();$('#selectedBanner').hidden=true}
 
-  // Stylized original equirectangular map texture: violet continents, cyan coastlines, deep indigo oceans.
+  // Minimalist, flat-color map texture in the site's violet/cyan palette.
   function globeTexture(){
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024"><defs><linearGradient id="o" x2="0.8" y2="1"><stop stop-color="#101b43"/><stop offset=".52" stop-color="#111638"/><stop offset="1" stop-color="#081c32"/></linearGradient><linearGradient id="l" x2=".8" y2="1"><stop stop-color="#8d78e9"/><stop offset=".5" stop-color="#5c69b7"/><stop offset="1" stop-color="#287f91"/></linearGradient><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#c7c0ff" opacity=".24"/></pattern></defs><rect width="2048" height="1024" fill="url(#o)"/><g stroke="#7e8bd1" stroke-opacity=".19" stroke-width="2" fill="none">${Array.from({length:11},(_,i)=>`<path d="M0 ${i*102.4}H2048"/>`).join('')}${Array.from({length:17},(_,i)=>`<path d="M${i*128} 0V1024"/>`).join('')}</g><g fill="url(#l)" stroke="#77dce5" stroke-opacity=".78" stroke-width="5" stroke-linejoin="round"><path d="M155 190l72-60 93-19 45 26 77 2 46 43-18 43-58 15-31 48-45 15-16 68-43 23-10 62-44 35-29-31-16-72-37-39-20-82-48-31z"/><path d="M435 488l45 24 35 68-11 76-29 62-16 83-39 70-27-41 3-75-30-65 16-76 29-65z"/><path d="M760 190l48-37 77 8 31 30 76-13 62 27 45-7 71 34 53 11 45 47-34 34-75-4-29 28-63-6-37 41-52-13-31 27-36-28-37 12-34-41-53-3-26-52-46-8-23-45-49-19z"/><path d="M915 411l67-23 64 26 48 66-14 77-42 63-20 82-45 77-47 22-30-54-9-81-38-61 8-89z"/><path d="M1270 240l66-39 95 19 49 48 82 5 54 42-26 38-74 10-38 48-61-8-37 41-52-27-32-57-52-27-20-61z"/><path d="M1650 610l46-21 50 29 10 46-47 33-48-23z"/><path d="M1800 730l40-22 35 19-9 42-43 16z"/><path d="M620 150l35-17 24 24-20 35-34-10z"/><path d="M1065 780l31-16 28 20-17 34-37-4z"/></g><g fill="url(#dots)" opacity=".42"><path d="M155 190l72-60 93-19 45 26 77 2 46 43-18 43-58 15-31 48-45 15-16 68-43 23-10 62-44 35-29-31-16-72-37-39-20-82-48-31z"/><path d="M760 190l48-37 77 8 31 30 76-13 62 27 45-7 71 34 53 11 45 47-34 34-75-4-29 28-63-6-37 41-52-13-31 27-36-28-37 12-34-41-53-3-26-52-46-8-23-45-49-19z"/></g><g fill="#a9a2f6" opacity=".25"><circle cx="270" cy="300" r="4"/><circle cx="850" cy="300" r="4"/><circle cx="1030" cy="480" r="4"/><circle cx="1430" cy="330" r="4"/><circle cx="1760" cy="640" r="4"/></g></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024"><defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25234b"/><stop offset="1" stop-color="#111c38"/></linearGradient><linearGradient id="land" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#b6a5ff"/><stop offset="1" stop-color="#69dce8"/></linearGradient></defs><rect width="2048" height="1024" fill="url(#sea)"/><g fill="url(#land)" stroke="#d8d1ff" stroke-opacity=".42" stroke-width="3" stroke-linejoin="round"><path d="M145 185 235 130 330 122 405 157 462 205 430 255 375 278 342 333 298 360 280 420 235 448 208 400 180 352 150 300 115 260Z"/><path d="m420 470 62 18 42 66-12 92-34 84-19 95-39 65-29-56 8-82-29-72 14-89Z"/><path d="m740 184 78-40 91 16 48 35 81-8 73 31 73-7 78 36 67 51-35 46-76-5-42 42-67-13-42 40-62-17-46 31-48-36-55 11-44-42-61-8-29-53-57-19-24-54-47-15Z"/><path d="m905 415 75-26 74 27 52 63-12 79-43 72-18 81-46 76-49 22-34-56-7-86-38-64 7-93Z"/><path d="m1268 244 70-42 98 18 52 49 87 5 52 44-28 40-76 9-42 48-65-9-40 42-55-28-35-60-55-30-22-62Z"/><path d="m1640 610 49-24 53 30 11 48-49 34-51-25Z"/><path d="m1795 730 42-23 37 21-10 42-45 16Z"/></g><g fill="#f2efff" opacity=".18"><circle cx="520" cy="245" r="5"/><circle cx="1015" cy="310" r="5"/><circle cx="1370" cy="290" r="5"/><circle cx="1450" cy="690" r="4"/></g></svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   }
   function initializeGlobe(){
     const host=$('#globeViz');if(typeof window.Globe!=='function'){globeFailed();return}
     try{
       globe=new window.Globe(host,{animateIn:!reduceMotion,waitForGlobeReady:true,rendererConfig:{antialias:true,alpha:true,powerPreference:'high-performance'}})
-        .globeImageUrl(globeTexture()).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#8e7aff').atmosphereAltitude(.19).showGraticules(true)
+        .globeImageUrl(globeTexture()).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#8d82df').atmosphereAltitude(.105).showGraticules(false)
         .onGlobeClick(({lat,lng})=>selectLocation(lat,lng,'globe'))
         .onGlobeReady(()=>{globe.pointOfView({lat:16,lng:12,altitude:2.35},0);const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=125;c.maxDistance=520;c.rotateSpeed=.62}$('#globeStatus').textContent='✦  '+t('globeReady');finishLoading()});
       const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=125;c.maxDistance=520;c.rotateSpeed=.62}
@@ -122,15 +118,6 @@
   async function finishLoading(){const loader=$('#loader');if(loader.dataset.finished)return;loader.dataset.finished='1';try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1400))])}catch(_){}loader.classList.add('done');setTimeout(()=>loader.remove(),650)}
   function makeSnow(){if(reduceMotion)return;const layer=$('#snowLayer');const count=innerWidth<700?20:38;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['·','✧','❄'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*8)+'px';f.style.animationDuration=(13+Math.random()*18)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}}
 
-  // Original, synthesized bell-like ambient loop. No recorded or third-party music is used.
-  function playChime(freq,when,duration=.8,volume=.018,type='sine'){
-    if(!audioContext)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,when);gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(when);osc.stop(when+duration+.03);
-  }
-  async function toggleMusic(){
-    if(musicEnabled){musicEnabled=false;clearInterval(musicInterval);if(audioContext)await audioContext.suspend();$('#soundButton').classList.remove('is-playing');$('#soundIcon').textContent='♫';showToast(t('musicOff'));return}
-    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){showToast('Web Audio is not supported in this browser.');return}
-    try{audioContext=audioContext||new Ctx();await audioContext.resume();musicEnabled=true;$('#soundButton').classList.add('is-playing');$('#soundIcon').textContent='♫';showToast(t('musicOn'));const notes=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,698.46,880,1046.5,880,698.46];let index=0;const tick=()=>{if(!musicEnabled||!audioContext)return;const now=audioContext.currentTime+.04;const f=notes[index%notes.length];playChime(f,now,.95,.012,'sine');playChime(f*2,now+.02,.48,.004,'triangle');if(index%4===0)playChime(f/2,now,.9,.005,'sine');index++};tick();musicInterval=setInterval(tick,680)}catch(e){showToast('Audio could not start. Tap the music button again.')}
-  }
   function openDrawer(){const d=$('#infoDrawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#drawerBackdrop').hidden=false;haptic()}
   function closeDrawer(){const d=$('#infoDrawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');setTimeout(()=>$('#drawerBackdrop').hidden=true,380)}
   function setupTelegram(){if(!telegram)return;try{telegram.ready();telegram.expand();telegram.setHeaderColor('#090b18');telegram.setBackgroundColor('#090b18');if(telegram.disableVerticalSwipes)telegram.disableVerticalSwipes()}catch(e){console.info('Telegram WebApp bridge unavailable',e)}}
@@ -150,8 +137,8 @@
     $('#zoomIn').addEventListener('click',()=>{if(globe){const p=globe.pointOfView();globe.pointOfView({...p,altitude:Math.max(.7,p.altitude*.76)},350)}});
     $('#zoomOut').addEventListener('click',()=>{if(globe){const p=globe.pointOfView();globe.pointOfView({...p,altitude:Math.min(4.8,p.altitude*1.3)},350)}});
     $('#resetGlobe').addEventListener('click',()=>{if(globe)globe.pointOfView({lat:16,lng:12,altitude:2.35},550)});
-    $('#openInfo').addEventListener('click',openDrawer);$('#footerInfo').addEventListener('click',openDrawer);$('#closeInfo').addEventListener('click',closeDrawer);$('#drawerBackdrop').addEventListener('click',closeDrawer);
-    $('#soundButton').addEventListener('click',toggleMusic);$('#notificationClose').addEventListener('click',()=>$('#worldNotification').classList.remove('show'));
+    $('#openInfo').addEventListener('click',openDrawer);$('#closeInfo').addEventListener('click',closeDrawer);$('#drawerBackdrop').addEventListener('click',closeDrawer);
+    $('#notificationClose').addEventListener('click',()=>$('#worldNotification').classList.remove('show'));
     $('#creatorLink').addEventListener('click',()=>{$('#secretOverlay').hidden=false;haptic()});$('#creatorLogo').addEventListener('error',()=>$('#creatorLogo').style.display='none');$('#closeSecret').addEventListener('click',()=>$('#secretOverlay').hidden=true);$('#secretOverlay').addEventListener('click',e=>{if(e.target===$('#secretOverlay'))$('#secretOverlay').hidden=true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#secretOverlay').hidden=true;$('#geoNudge').hidden=true}});
   }

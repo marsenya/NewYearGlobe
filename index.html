@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090b18">
+  <meta name="theme-color" content="#111326">
   <meta name="description" content="Интерактивный неоновый глобус: узнай, когда наступит Новый год в любой точке Земли.">
   <meta name="color-scheme" content="dark">
   <title>NewYearGlobe — Новый год по всей Земле</title>
@@ -35,7 +35,6 @@
     </div>
     <div class="top-actions">
       <label class="language-picker" aria-label="Language"><span>◎</span><select id="languageSelect"><option value="ru">RU</option><option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option><option value="de">DE</option><option value="pt">PT</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="hi">हिन्दी</option></select></label>
-      <button class="icon-button sound-button" id="soundButton" type="button" aria-label="Toggle music" title="Music"><span id="soundIcon">♫</span></button>
     </div>
   </header>
 
@@ -69,7 +68,7 @@
       <div class="selected-foot"><span id="placeCoords">—</span><span id="placeLoading" hidden data-i18n="lookup">Ищем название места…</span><span id="placeTarget"></span></div>
     </section>
 
-    <button class="info-banner" id="openInfo" type="button"><span class="info-banner-icon">✦</span><span><strong data-i18n="infoBannerTitle">Узнай больше о проекте</strong><small data-i18n="infoBannerSub">Как работает время на нашей планете</small></span><span class="info-banner-arrow">⌃</span></button>
+    <div class="info-banner" id="infoBanner"><button class="info-open" id="openInfo" type="button"><span class="info-banner-icon">✦</span><span class="info-banner-copy"><strong data-i18n="infoBannerTitle">Узнай больше о проекте</strong><small data-i18n="infoBannerSub">Как работает время на нашей планете</small></span><span class="info-banner-arrow">⌃</span></button><a class="banner-creator" id="creatorLink" href="https://marsenya.github.io" target="_blank" rel="noopener noreferrer" aria-label="SharaMine — marsenya.github.io"><img id="creatorLogo" src="https://i.imageupload.app/aa0efbaada4896febe31.png" alt=""><span>SharaMine</span><b>↗</b></a></div>
     <div class="globe-fallback" id="globeFallback" hidden data-i18n="globeFallback">Не удалось загрузить 3D-глобус. Проверь подключение к интернету.</div>
   </main>
 
@@ -95,8 +94,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="world-notification" id="worldNotification" role="status" aria-live="polite"><span class="notification-icon">✦</span><span><strong id="notificationTitle">Новый год наступил!</strong><small id="notificationText">Где-то на Земле уже 1 января.</small></span><button id="notificationClose" type="button" aria-label="Close">×</button></div>
-
-  <footer class="creator-footer"><a class="creator-link" href="https://marsenya.github.io" target="_blank" rel="noopener noreferrer" id="creatorLink" aria-label="SharaMine"><span class="creator-logo-wrap"><img src="https://i.imageupload.app/aa0efbaada4896febe31.png" alt="SharaMine" id="creatorLogo"><span class="creator-logo-fallback">SM</span></span><span class="creator-copy"><strong>SharaMine</strong><small>ANOTHER PROJECT BY ARSENIY</small></span><span class="creator-arrow">↗</span></a><button class="footer-info" id="footerInfo" type="button" data-i18n="aboutProject">О проекте</button></footer>
 
   <div class="secret-overlay" id="secretOverlay" hidden><section class="secret-card"><button class="secret-close" id="closeSecret" type="button">×</button><div class="secret-star">✦</div><small data-i18n="secretFound">СЕКРЕТ НАЙДЕН</small><h2>SharaMine<span>.</span></h2><p data-i18n="secretText">Ты нашёл маленькую пасхалку. У каждого путешествия есть секретный маршрут.</p><a href="https://marsenya.github.io" target="_blank" rel="noopener" data-i18n="visitShara">Перейти на marsenya.github.io ↗</a></section></div>
 </body>
