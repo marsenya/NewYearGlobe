@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b18">
+  <meta name="description" content="Узнай, когда наступит Новый год в любой точке Земли. Интерактивный 3D-глобус, геолокация и обратный отсчёт по часовым поясам.">
+  <title>New Year Around the World — SharaMine</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://nominatim.openstreetmap.org">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@photostructure/tz-lookup@11.8.0/tz.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="star-layer" aria-hidden="true"></div>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="На главную">
+      <span class="brand-mark">NY<span>+</span></span>
+      <span class="brand-copy"><strong>NEW YEAR</strong><small>AROUND THE WORLD</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="live-dot"></span><span class="live-label">ПЛАНЕТАРНЫЙ ОТСЧЁТ</span>
+      <span class="year-pill" id="currentYearPill">2027</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> ОДНА ПЛАНЕТА · МНОГО ЧАСОВЫХ ПОЯСОВ</p>
+        <h1>Новый год<br><span>начинается</span><br>не одновременно.</h1>
+        <p class="hero-subtitle">Путешествуй по часовым поясам Земли и наблюдай, как планета встречает новый год — город за городом, остров за островом.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" id="locateButton"><span class="button-icon">◎</span> Найти меня на карте</button>
+          <button class="button button-ghost" id="randomButton"><span class="button-icon">✦</span> Случайное место</button>
+        </div>
+        <div class="hero-note"><span class="note-icon">⌁</span> Геолокация необязательна. Можно просто выбрать точку на глобусе.</div>
+      </div>
+
+      <section class="local-countdown glass-panel" aria-labelledby="localHeading">
+        <div class="panel-topline">
+          <span class="panel-kicker">ВАШЕ ЛОКАЛЬНОЕ ВРЕМЯ</span>
+          <span class="device-tag"><span></span> ВРЕМЯ УСТРОЙСТВА</span>
+        </div>
+        <div class="local-city" id="deviceZone">Часовой пояс устройства</div>
+        <h2 id="localHeading">До Нового года</h2>
+        <div class="timer-grid" id="localTimer" aria-live="off">
+          <div class="time-cell"><strong data-unit="days">---</strong><small>дней</small></div>
+          <span class="time-colon">:</span>
+          <div class="time-cell"><strong data-unit="hours">--</strong><small>часов</small></div>
+          <span class="time-colon">:</span>
+          <div class="time-cell"><strong data-unit="minutes">--</strong><small>минут</small></div>
+          <span class="time-colon">:</span>
+          <div class="time-cell"><strong data-unit="seconds">--</strong><small>секунд</small></div>
+        </div>
+        <div class="local-footer"><span class="pulse-ring"></span><span id="localTargetText">Ожидаем наступление 1 января</span></div>
+        <p class="device-disclaimer">Отсчёт рассчитан по часам и часовому поясу устройства Посетителя. Изменение системного времени повлияет на результат.</p>
+      </section>
+    </section>
+
+    <section class="globe-section section-shell" aria-labelledby="globeHeading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> ПЕРЕМЕЩЕНИЕ ВО ВРЕМЕНИ</p>
+          <h2 id="globeHeading">Вся Земля — <span>один глобус</span></h2>
+        </div>
+        <div class="globe-hint"><span class="hint-cursor">⌖</span> Нажми на любую точку Земли</div>
+      </div>
+
+      <div class="globe-layout">
+        <div class="globe-frame glass-panel">
+          <div class="globe-top-ui">
+            <div class="globe-status"><span class="status-pulse"></span><span id="globeStatus">ГЛОБУС ГОТОВИТСЯ К ЗАПУСКУ</span></div>
+            <div class="globe-controls" aria-label="Управление глобусом">
+              <button type="button" id="zoomIn" aria-label="Приблизить" title="Приблизить">+</button>
+              <button type="button" id="zoomOut" aria-label="Отдалить" title="Отдалить">−</button>
+              <button type="button" id="resetGlobe" aria-label="Вернуть исходный вид" title="Исходный вид">↺</button>
+            </div>
+          </div>
+          <div id="globeViz" class="globe-viz" role="img" aria-label="Интерактивный трёхмерный глобус Земли. Вращай мышью или пальцем и нажимай на точку, чтобы узнать время Нового года."></div>
+          <div class="globe-bottom-ui">
+            <span>DRAG <b>↔</b> ROTATE</span><span>SCROLL <b>＋ / −</b> ZOOM</span><span>CLICK <b>⌖</b> SELECT</span>
+          </div>
+          <div class="globe-fallback" id="globeFallback" hidden>Не удалось загрузить 3D-глобус. Проверь подключение к интернету и обнови страницу.</div>
+        </div>
+
+        <aside class="place-card glass-panel" id="placeCard" aria-live="polite">
+          <div class="place-card-head"><span class="card-label">ВЫБРАННАЯ ТОЧКА</span><span class="place-pin">⌖</span></div>
+          <div class="place-empty" id="placeEmpty">
+            <div class="empty-orbit"><span>✦</span></div>
+            <h3>Выбери своё<br>место на Земле</h3>
+            <p>Нажми на глобус — и здесь появится локальное время, часовой пояс и личный отсчёт до полуночи в этой точке.</p>
+          </div>
+          <div class="place-details" id="placeDetails" hidden>
+            <p class="place-country" id="placeCountry">МЕСТО НА ЗЕМЛЕ</p>
+            <h3 id="placeName">Загрузка места…</h3>
+            <p class="place-coords" id="placeCoords">0.0000°, 0.0000°</p>
+            <div class="place-divider"></div>
+            <div class="place-localtime-label">МЕСТНОЕ ВРЕМЯ СЕЙЧАС</div>
+            <div class="place-localtime" id="placeLocalTime">--:--:--</div>
+            <div class="zone-row"><span>Часовой пояс</span><strong id="placeTimezone">—</strong></div>
+            <div class="place-divider"></div>
+            <div class="place-newyear-label">ДО ПОЛУНОЧИ 1 ЯНВАРЯ</div>
+            <div class="place-timer" id="placeTimer">
+              <div><strong data-unit="days">---</strong><small>дн.</small></div>
+              <div><strong data-unit="hours">--</strong><small>ч.</small></div>
+              <div><strong data-unit="minutes">--</strong><small>мин.</small></div>
+              <div><strong data-unit="seconds">--</strong><small>сек.</small></div>
+            </div>
+            <div class="place-target" id="placeTarget">—</div>
+            <div class="place-loading" id="placeLoading" hidden><span class="mini-spinner"></span> Определяем ближайшее место…</div>
+          </div>
+          <button class="clear-place" id="clearPlace" type="button" hidden>Сбросить выбранную точку <span>×</span></button>
+        </aside>
+      </div>
+
+      <div class="map-caption"><span class="caption-star">✧</span> Часовой пояс определяется по координатам выбранной точки. Название ближайшего населённого пункта подсказывают данные OpenStreetMap.</div>
+    </section>
+
+    <section class="how-section section-shell">
+      <div class="how-card glass-panel">
+        <div class="how-icon">🌐</div>
+        <div><h3>От первых курантов до последнего салюта</h3><p>Земля встречает Новый год волнами: пока одни уже загадывают желания, другие ещё только готовят праздничный стол. Выбери точку на глобусе — и узнай, сколько осталось именно там.</p></div>
+        <div class="how-stat"><strong>24+</strong><span>часовых<br>пояса</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <div class="footer-credit"><span class="footer-line"></span><span>СОЗДАНО С ИНТЕРЕСОМ К ПЛАНЕТЕ И ВРЕМЕНИ</span><span class="footer-line"></span></div>
+    <a class="creator-link" href="https://marsenya.github.io" target="_blank" rel="noopener noreferrer" id="creatorLink" aria-label="Открыть сайт SharaMine">
+      <span class="creator-logo-wrap"><img src="https://i.imageupload.app/aa0efbaada4896febe31.png" alt="Логотип SharaMine" class="creator-logo" id="creatorLogo"><span class="creator-logo-fallback">SM</span></span>
+      <span class="creator-text"><strong>SharaMine</strong><small>ЕЩЁ ОДИН ПРОЕКТ АРСЕНИЯ</small></span>
+      <span class="creator-arrow">↗</span>
+    </a>
+    <p class="footer-bottom">© 2026 SharaMine · New Year Around the World <span>✦</span> Все времена отображаются локально</p>
+  </footer>
+
+  <div class="geo-modal" id="geoModal" hidden>
+    <div class="geo-backdrop" data-close-geo></div>
+    <section class="geo-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="geoTitle">
+      <button class="dialog-close" id="closeGeo" type="button" aria-label="Закрыть">×</button>
+      <div class="geo-orb">⌖</div>
+      <p class="eyebrow centered">ПОМОГИ НАЙТИ ТВОЮ ТОЧКУ</p>
+      <h2 id="geoTitle">Где ты встречаешь<br><span>Новый год?</span></h2>
+      <p class="geo-copy">Разреши доступ к геопозиции — и мы отметим тебя на глобусе и покажем, когда Новый год наступит именно у тебя.</p>
+      <p class="geo-privacy">Твоё местоположение не сохраняется на сайте. Координаты используются только для показа точки и получения названия ближайшего места.</p>
+      <button class="button button-primary geo-allow" id="allowGeo" type="button">Разрешить геопозицию <span>→</span></button>
+      <button class="text-button" id="skipGeo" type="button">Не сейчас, продолжить без неё</button>
+      <p class="geo-error" id="geoError" hidden></p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="secret-overlay" id="secretOverlay" hidden>
+    <div class="secret-card glass-panel"><button type="button" class="dialog-close" id="closeSecret" aria-label="Закрыть">×</button><div class="secret-sparkle">✦</div><p class="eyebrow centered">СЕКРЕТ НАЙДЕН</p><h2>Ты нашёл<br><span>SharaMine!</span></h2><p>Пока Земля готовится к Новому году, у хороших проектов всегда есть место для маленьких секретов.</p><a href="https://marsenya.github.io" target="_blank" rel="noopener noreferrer" class="secret-link">Заглянуть на marsenya.github.io ↗</a></div>
+  </div>
+</body>
+</html>
