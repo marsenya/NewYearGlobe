@@ -77,3 +77,16 @@ html[dir="rtl"] .selected-foot,html[dir="rtl"] .drawer-content{text-align:right}
 @media(prefers-reduced-motion:reduce){
  .city-live-dot,.city-ticker{animation:none!important}
 }
+
+
+/* v2.0.4 — smoother spherical mesh companion animations */
+.globe-wrap::before,.globe-wrap::after{content:"";position:absolute;left:50%;top:50%;width:min(88vw,920px);aspect-ratio:1;border:1px solid rgba(104,228,237,.13);border-radius:50%;pointer-events:none;z-index:1;transform:translate(-50%,-50%) rotate(-24deg) scaleY(.28);box-shadow:0 0 18px rgba(104,228,237,.045);animation:orbitDrift 28s linear infinite}
+.globe-wrap::after{width:min(96vw,1000px);border-color:rgba(173,157,255,.10);transform:translate(-50%,-50%) rotate(31deg) scaleY(.19);animation-duration:38s;animation-direction:reverse}
+@keyframes orbitDrift{from{rotate:0deg}to{rotate:360deg}}
+.starfield{animation:starBreath 8s ease-in-out infinite alternate}
+@keyframes starBreath{from{opacity:.28}to{opacity:.62}}
+.city-ticker.city-swap{animation:citySwap .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes citySwap{0%{opacity:0;transform:translateY(7px);filter:blur(3px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0)}}
+.selected-pin{animation:pinHeartbeat 2.4s ease-in-out infinite}
+@keyframes pinHeartbeat{0%,100%{box-shadow:0 0 0 0 rgba(104,228,237,0)}50%{box-shadow:0 0 0 7px rgba(104,228,237,.09)}}
+@media(prefers-reduced-motion:reduce){.globe-wrap::before,.globe-wrap::after,.starfield,.city-ticker.city-swap,.selected-pin{animation:none!important}}

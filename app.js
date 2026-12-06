@@ -127,7 +127,17 @@
     $('#cityTickerName').textContent=cityName;
     meta.textContent=`${label} ${formatDuration(city.target-now)}`;
     const ticker=$('.city-ticker');
-    if(ticker){ticker.classList.toggle('is-same-zone',city.delta===0);ticker.title=`${city.zone} · ${referenceZone}`}
+    if(ticker){
+      ticker.classList.toggle('is-same-zone',city.delta===0);
+      ticker.title=`${city.zone} · ${referenceZone}`;
+      const cityKey=`${city.zone}:${cityName}`;
+      if(ticker.dataset.cityKey!==cityKey){
+        ticker.dataset.cityKey=cityKey;
+        ticker.classList.remove('city-swap');
+        void ticker.offsetWidth;
+        ticker.classList.add('city-swap');
+      }
+    }
   }
 
   function markerUpdate(){if(!globe)return;const points=[];if(userMarker)points.push({...userMarker,kind:'user'});if(selectedMarker)points.push({...selectedMarker,kind:'selected'});globe.pointsData(points).pointLat('lat').pointLng('lng').pointColor(p=>p.kind==='user'?'#68e4ed':'#d2aaff').pointRadius(p=>p.kind==='user'?.48:.62).pointAltitude(p=>p.kind==='user'?.045:.06).pointResolution(20)}
@@ -155,7 +165,7 @@
     const host=$('#globeViz');if(typeof window.Globe!=='function'){globeFailed();return}
     try{
       globe=new window.Globe(host,{animateIn:!reduceMotion,waitForGlobeReady:true,rendererConfig:{antialias:true,alpha:true,powerPreference:'high-performance'}})
-        .globeImageUrl(globeTexture()).bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png').backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#75c9ff').atmosphereAltitude(0.19).showGraticules(false).globeCurvatureResolution(256)
+        .globeImageUrl(globeTexture()).bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png').backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#75c9ff').atmosphereAltitude(0.19).showGraticules(false).globeCurvatureResolution(2)
         .onGlobeClick(({lat,lng})=>selectLocation(lat,lng,'globe'))
         .onGlobeReady(()=>{globe.pointOfView({lat:18,lng:12,altitude:2.05},0);const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=145;c.maxDistance=440;c.rotateSpeed=.62}$('#globeStatus').textContent='✦  '+t('globeReady');finishLoading()});
       const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=145;c.maxDistance=440;c.rotateSpeed=.62}
@@ -164,7 +174,7 @@
   }
   function globeFailed(){$('#globeFallback').hidden=false;$('#globeStatus').textContent=t('globeOffline');finishLoading()}
   async function finishLoading(){const loader=$('#loader');if(loader.dataset.finished)return;loader.dataset.finished='1';try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1400))])}catch(_){}loader.classList.add('done');setTimeout(()=>loader.remove(),650)}
-  function makeSnow(){if(reduceMotion)return;const layer=$('#snowLayer');const count=innerWidth<700?20:38;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['·','✧','❄'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*8)+'px';f.style.animationDuration=(13+Math.random()*18)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}}
+  function makeSnow(){if(reduceMotion)return;const layer=$('#snowLayer');const count=innerWidth<700?28:48;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['·','✧','❄'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*8)+'px';f.style.animationDuration=(13+Math.random()*18)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}}
 
   function openDrawer(){const d=$('#infoDrawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#drawerBackdrop').hidden=false;haptic()}
   function closeDrawer(){const d=$('#infoDrawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');setTimeout(()=>$('#drawerBackdrop').hidden=true,380)}
