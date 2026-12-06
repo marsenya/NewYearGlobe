@@ -50,3 +50,30 @@ html[dir="rtl"] .selected-foot,html[dir="rtl"] .drawer-content{text-align:right}
 .drawer-creator small{font:8px var(--mono);color:var(--muted)}
 .drawer-creator strong{font:14px var(--mono);color:var(--cyan)}
 @media(max-width:700px){.drawer-creator{padding:7px 9px}.drawer-creator img{width:27px;height:27px}}
+
+
+/* v2.0.3 — spherical Earth and animated city-time ribbon */
+.info-banner{width:min(430px,calc(100vw - 28px));min-height:78px;padding:7px 10px}
+.info-open{height:auto;min-height:62px;align-items:center;padding:6px 9px;gap:10px}
+.info-banner-copy{min-width:0}
+.info-banner-copy>small{display:block}
+.city-ticker{display:flex;align-items:center;gap:6px;min-width:0;margin-top:3px;white-space:nowrap;overflow:hidden;font:7px var(--mono);letter-spacing:.1px;color:#aab8d8;animation:cityReveal .45s ease both}
+.city-ticker b{color:var(--cyan);font-size:8px;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.city-ticker>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#c5c9e2}
+.city-live-dot{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:#68e4ed;box-shadow:0 0 9px #68e4ed;animation:cityPulse 1.7s ease-in-out infinite}
+.city-ticker.is-same-zone .city-live-dot{background:#b4a2ff;box-shadow:0 0 10px #b4a2ff}
+@keyframes cityPulse{50%{opacity:.35;transform:scale(.72)}}
+@keyframes cityReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.globe-viz{overflow:visible}
+.globe-viz canvas{display:block;max-width:100%;max-height:100%;outline:none}
+@media(max-width:700px){
+ .info-banner{left:10px;right:10px;bottom:calc(10px + var(--safe-bottom));transform:none;width:auto;min-height:70px;padding:5px 7px}
+ .info-open{height:auto;min-height:60px;width:100%;padding:5px 6px;gap:7px}
+ .info-banner-copy{flex:1}
+ .city-ticker{font-size:6px;gap:4px}
+ .city-ticker b{font-size:7px;max-width:74px}
+ .info-banner-arrow{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .city-live-dot,.city-ticker{animation:none!important}
+}

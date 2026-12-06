@@ -81,11 +81,60 @@
     const url=new URL('https://nominatim.openstreetmap.org/reverse');url.search=new URLSearchParams({lat:String(lat),lon:String(lng),format:'jsonv2',zoom:'10','accept-language':locale()}).toString();
     const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Reverse geocoder unavailable');const data=await response.json();const a=data.address||{};const name=a.city||a.town||a.village||a.municipality||a.hamlet||a.suburb||a.county||a.state||data.name||t('placeFallback');const country=a.country||'';const result={name,country};reverseCache.set(key,result);if(reverseCache.size>100)reverseCache.delete(reverseCache.keys().next().value);return result;
   }
+
+  // Major-city New Year wave. The selected map point determines which city time zones are highlighted first.
+  const newYearCities = [
+    {name:'Окленд',en:'Auckland',zone:'Pacific/Auckland'},
+    {name:'Сидней',en:'Sydney',zone:'Australia/Sydney'},
+    {name:'Токио',en:'Tokyo',zone:'Asia/Tokyo'},
+    {name:'Сеул',en:'Seoul',zone:'Asia/Seoul'},
+    {name:'Пекин',en:'Beijing',zone:'Asia/Shanghai'},
+    {name:'Сингапур',en:'Singapore',zone:'Asia/Singapore'},
+    {name:'Бангкок',en:'Bangkok',zone:'Asia/Bangkok'},
+    {name:'Дубай',en:'Dubai',zone:'Asia/Dubai'},
+    {name:'Москва',en:'Moscow',zone:'Europe/Moscow'},
+    {name:'Стамбул',en:'Istanbul',zone:'Europe/Istanbul'},
+    {name:'Париж',en:'Paris',zone:'Europe/Paris'},
+    {name:'Лондон',en:'London',zone:'Europe/London'},
+    {name:'Рио-де-Жанейро',en:'Rio de Janeiro',zone:'America/Sao_Paulo'},
+    {name:'Нью-Йорк',en:'New York',zone:'America/New_York'},
+    {name:'Лос-Анджелес',en:'Los Angeles',zone:'America/Los_Angeles'},
+    {name:'Гонолулу',en:'Honolulu',zone:'Pacific/Honolulu'}
+  ];
+  let cityTickerIndex = 0;
+  let cityTickerLastAdvance = 0;
+  function utcOffsetMinutes(zone, date=new Date()){
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'longOffset'}).formatToParts(date);
+    const raw=(parts.find(p=>p.type==='timeZoneName')||{}).value||'GMT';
+    const match=raw.match(/GMT([+-])(\d{2}):?(\d{2})?/);
+    if(!match)return 0;
+    return (match[1]==='-'?-1:1)*(Number(match[2])*60+Number(match[3]||0));
+  }
+  function updateCityTicker(){
+    const now=new Date();
+    const referenceZone=selectedPlace?.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+    let referenceOffset=0;try{referenceOffset=utcOffsetMinutes(referenceZone,now)}catch(_){}
+    const cities=newYearCities.map(city=>{
+      let offset=0,target=now;try{offset=utcOffsetMinutes(city.zone,now);target=nextNewYear(city.zone,now)}catch(_){}
+      return {...city,offset,target,delta:Math.abs(offset-referenceOffset)};
+    }).sort((a,b)=>a.delta-b.delta||a.target-b.target);
+    if(!selectedPlace)cities.sort((a,b)=>a.target-b.target);
+    if(Date.now()-cityTickerLastAdvance>5200){cityTickerIndex=(cityTickerIndex+1)%cities.length;cityTickerLastAdvance=Date.now()}
+    const city=cities[cityTickerIndex%cities.length];
+    const cityName=lang==='ru'?city.name:city.en;
+    const label=lang==='ru'?'Новый год через':lang==='de'?'Neujahr in':lang==='fr'?'Nouvel An dans':lang==='es'?'Año Nuevo en':'New Year in';
+    const meta=$('#cityTickerMeta');
+    $('#cityTickerName').textContent=cityName;
+    meta.textContent=`${label} ${formatDuration(city.target-now)}`;
+    const ticker=$('.city-ticker');
+    if(ticker){ticker.classList.toggle('is-same-zone',city.delta===0);ticker.title=`${city.zone} · ${referenceZone}`}
+  }
+
   function markerUpdate(){if(!globe)return;const points=[];if(userMarker)points.push({...userMarker,kind:'user'});if(selectedMarker)points.push({...selectedMarker,kind:'selected'});globe.pointsData(points).pointLat('lat').pointLng('lng').pointColor(p=>p.kind==='user'?'#68e4ed':'#d2aaff').pointRadius(p=>p.kind==='user'?.48:.62).pointAltitude(p=>p.kind==='user'?.045:.06).pointResolution(20)}
   async function selectLocation(lat,lng,source='globe'){
     lat=Math.max(-90,Math.min(90,Number(lat)));lng=normalizeLng(Number(lng));if(!Number.isFinite(lat)||!Number.isFinite(lng)){showToast(t('timezoneError'));return}
     let timeZone;try{timeZone=zoneAt(lat,lng)}catch(e){showToast(e.message||t('timezoneError'));return}
-    selectedPlace={lat,lng,source,timeZone,name:sourceLabel(source),country:'',notified:false};selectedMarker={lat,lng};markerUpdate();
+    selectedPlace={lat,lng,source,timeZone,name:sourceLabel(source),country:'',notified:false};cityTickerIndex=0;cityTickerLastAdvance=Date.now();updateCityTicker();selectedMarker={lat,lng};markerUpdate();
     $('#selectedBanner').hidden=false;$('#placeName').textContent=selectedPlace.name;$('#placeCountry').textContent=sourceLabel(source);$('#placeCoords').textContent=coords(lat,lng);$('#placeTimezone').textContent=timeZone;$('#placeLoading').hidden=false;updateSelectedClock();
     if(globe){globe.pointOfView({lat,lng,altitude:1.65},reduceMotion?0:850)}
     haptic();
@@ -96,20 +145,20 @@
   }
   function randomPoint(){const lng=Math.random()*360-180;const lat=Math.asin(Math.random()*2-1)*180/Math.PI;selectLocation(lat,lng,'random');showToast(t('randomChosen'))}
   function locateMe(){if(!navigator.geolocation){showToast(t('geoUnsupported'));return}$('#geoNudge').hidden=true;navigator.geolocation.getCurrentPosition(pos=>{userMarker={lat:pos.coords.latitude,lng:pos.coords.longitude};markerUpdate();selectLocation(userMarker.lat,userMarker.lng,'geo');showToast(t('geoSuccess'))},()=>showToast(t('geoDenied')),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
-  function clearSelection(){selectedPlace=null;selectedMarker=null;markerUpdate();$('#selectedBanner').hidden=true}
+  function clearSelection(){selectedPlace=null;cityTickerIndex=0;cityTickerLastAdvance=Date.now();updateCityTicker();selectedMarker=null;markerUpdate();$('#selectedBanner').hidden=true}
 
   // Crisp, high-resolution dark Earth texture. No glow filters over the map.
   function globeTexture(){
-    return 'https://unpkg.com/three-globe/example/img/earth-dark.jpg';
+    return 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg';
   }
   function initializeGlobe(){
     const host=$('#globeViz');if(typeof window.Globe!=='function'){globeFailed();return}
     try{
       globe=new window.Globe(host,{animateIn:!reduceMotion,waitForGlobeReady:true,rendererConfig:{antialias:true,alpha:true,powerPreference:'high-performance'}})
-        .globeImageUrl(globeTexture()).backgroundColor('rgba(0,0,0,0)').showAtmosphere(false).showGraticules(false).globeCurvatureResolution(160)
+        .globeImageUrl(globeTexture()).bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png').backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#75c9ff').atmosphereAltitude(0.19).showGraticules(false).globeCurvatureResolution(256)
         .onGlobeClick(({lat,lng})=>selectLocation(lat,lng,'globe'))
-        .onGlobeReady(()=>{globe.pointOfView({lat:16,lng:12,altitude:2.35},0);const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=125;c.maxDistance=520;c.rotateSpeed=.62}$('#globeStatus').textContent='✦  '+t('globeReady');finishLoading()});
-      const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=125;c.maxDistance=520;c.rotateSpeed=.62}
+        .onGlobeReady(()=>{globe.pointOfView({lat:18,lng:12,altitude:2.05},0);const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=145;c.maxDistance=440;c.rotateSpeed=.62}$('#globeStatus').textContent='✦  '+t('globeReady');finishLoading()});
+      const c=globe.controls();if(c){c.autoRotate=true;c.autoRotateSpeed=.22;c.enableDamping=true;c.dampingFactor=.075;c.minDistance=145;c.maxDistance=440;c.rotateSpeed=.62}
       const resize=()=>{const r=host.getBoundingClientRect();if(globe&&r.width&&r.height)globe.width(r.width).height(r.height)};if('ResizeObserver' in window)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);resize();
     }catch(e){console.error(e);globeFailed()}
   }
@@ -135,15 +184,15 @@
     $('#locateButton').addEventListener('click',locateMe);$('#geoNudgeAllow').addEventListener('click',locateMe);$('#geoNudgeClose').addEventListener('click',()=>$('#geoNudge').hidden=true);$('#randomButton').addEventListener('click',randomPoint);$('#clearPlace').addEventListener('click',clearSelection);
     $('#zoomIn').addEventListener('click',()=>{if(globe){const p=globe.pointOfView();globe.pointOfView({...p,altitude:Math.max(.7,p.altitude*.76)},350)}});
     $('#zoomOut').addEventListener('click',()=>{if(globe){const p=globe.pointOfView();globe.pointOfView({...p,altitude:Math.min(4.8,p.altitude*1.3)},350)}});
-    $('#resetGlobe').addEventListener('click',()=>{if(globe)globe.pointOfView({lat:16,lng:12,altitude:2.35},550)});
+    $('#resetGlobe').addEventListener('click',()=>{if(globe)globe.pointOfView({lat:18,lng:12,altitude:2.05},550)});
     $('#openInfo').addEventListener('click',openDrawer);$('#closeInfo').addEventListener('click',closeDrawer);$('#drawerBackdrop').addEventListener('click',closeDrawer);
     $('#notificationClose').addEventListener('click',()=>$('#worldNotification').classList.remove('show'));
     $('#creatorLink').addEventListener('click',()=>{$('#secretOverlay').hidden=false;haptic()});$('#creatorLogo').addEventListener('error',()=>$('#creatorLogo').style.display='none');$('#closeSecret').addEventListener('click',()=>$('#secretOverlay').hidden=true);$('#secretOverlay').addEventListener('click',e=>{if(e.target===$('#secretOverlay'))$('#secretOverlay').hidden=true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#secretOverlay').hidden=true;$('#geoNudge').hidden=true}});
   }
   function boot(){
-    setupTelegram();makeSnow();setupEvents();applyLanguage('ru');updateDeviceCountdown();initializeGlobe();
-    setInterval(()=>{updateDeviceCountdown();updateSelectedClock()},1000);
+    setupTelegram();makeSnow();setupEvents();applyLanguage('ru');updateDeviceCountdown();updateCityTicker();initializeGlobe();
+    setInterval(()=>{updateDeviceCountdown();updateSelectedClock();updateCityTicker()},1000);
     scheduleWorldNotification();
     setTimeout(()=>{let dismissed=false;try{dismissed=sessionStorage.getItem('nyg-geo-dismissed')==='1'}catch(_){}if(!dismissed)$('#geoNudge').hidden=false},2400);
     $('#geoNudgeClose').addEventListener('click',()=>{try{sessionStorage.setItem('nyg-geo-dismissed','1')}catch(_){}});
