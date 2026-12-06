@@ -1,6 +1,6 @@
 # 🌍 NewYearGlobe — New Year, one planet, countless time zones
 
-### Explore the moment midnight reaches Earth
+### A SharaMine side-project · v2.0.3 · Explore the moment midnight reaches Earth
 
 > **One planet. Many midnights.**  
 > Spin a neon Earth, choose a point anywhere on its surface, and discover when that place welcomes the Gregorian New Year.
@@ -9,7 +9,7 @@
 
 ---
 
-## ✨ What's going on?
+## ✨ What's new in v2.0.0
 
 - **A full-screen globe stage** — the planet is now the main interface, not a card inside a long page.
 - **A stylized neon Earth** — custom violet, indigo and cyan map texture replaces the realistic satellite look.
@@ -76,6 +76,10 @@ To attach the site to a Telegram bot:
 4. Open the Mini App on a phone and test globe gestures, location permission and the Liquid Glass layout.
 
 The website remains usable as a normal standalone page if it is not opened in Telegram.
+
+## 🎵 Music and sound
+
+No audio is played or requested by the website.
 
 ## 🚀 Publish with GitHub Actions
 
@@ -157,3 +161,25 @@ Deep midnight navy, simplified flat-color violet and cyan landmasses, a restrain
 *Wherever midnight finds you, the planet keeps turning.*
 
 </div>
+
+
+## v2.0.1 — Liquid Glass refresh
+
+- Removed all music playback controls and audio synthesis.
+- Replaced the busy globe artwork with a cleaner, flat-color minimalist map in violet and cyan.
+- Applied a Liquid Glass visual system to the top bar, map controls, selected-place panel, information drawer, notifications and banners.
+- Moved the SharaMine logo and website link into the bottom information banner.
+
+## v2.0.2 — Globe clarity and info-banner placement
+- Replaced the rough, simplified continent artwork with a detailed dark Earth texture and disabled the atmospheric blur.
+- Reduced the surrounding halo so it no longer softens the globe visually.
+- Moved the SharaMine logo and `marsenya.github.io` link into the information drawer. The closed bottom banner now only opens the project information; the site link is visible after opening it.
+
+
+## v2.0.3 — Spherical Earth and city New Year animation
+
+- Switched the globe from the dark map texture to a recognizable Blue Marble Earth texture.
+- Added surface relief and a restrained blue atmospheric rim, with higher globe curvature resolution and a closer default framing.
+- Added an animated city ribbon inside the information banner. It cycles through major cities and shows each city's countdown to January 1.
+- When a map point is selected, cities in matching or nearby time zones are prioritized; clearing the selection returns to the global New Year wave.
+- The city ribbon respects reduced-motion preferences.
