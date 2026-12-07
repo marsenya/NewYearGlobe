@@ -17,7 +17,18 @@
     hi:{loading:'ग्रह तैयार हो रहा है और समय सिंक हो रहा है…',deviceCountdown:'आपके यहाँ नए साल तक',globeLoading:'पृथ्वी से जुड़ रहे हैं',globeReady:'पृथ्वी ऑनलाइन है',globeOffline:'ग्लोब उपलब्ध नहीं है',findMe:'मेरा स्थान खोजें',randomPlace:'कोई भी स्थान',reset:'रीसेट ×',localTime:'स्थानीय समय',timeZone:'समय क्षेत्र',untilMidnight:'1 जनवरी तक',lookup:'स्थान का नाम खोज रहे हैं…',infoBannerTitle:'प्रोजेक्ट के बारे में जानें',infoBannerSub:'हमारी पृथ्वी पर समय कैसे चलता है',drawerKicker:'NEWYEAR GLOBE · दुनिया देखें',drawerTitle:'नया साल — हर जगह अपने समय पर',yourLocalTime:'आपका स्थानीय समय',deviceTimeNote:'यह उलटी गिनती आपके डिवाइस की घड़ी और समय क्षेत्र का उपयोग करती है।',waveTitle:'नया साल लहरों में आगे बढ़ता है',waveText:'समय क्षेत्रों के कारण पृथ्वी पर आधी रात अलग-अलग समय पर आती है। स्थानीय समय और उलटी गिनती देखने के लिए ग्लोब पर स्थान चुनें।',calendarTitle:'अगर नए साल की तारीख अलग हो तो?',calendarIntro:'मुख्य टाइमर ग्रेगोरियन कैलेंडर के 1 जनवरी तक गिनता है। कई संस्कृतियाँ अन्य तारीखों पर भी नया साल मनाती हैं:',calendarChinese:'चंद्र नववर्ष — चीन और पूर्वी एशिया के कुछ हिस्सों में; आमतौर पर जनवरी या फरवरी।',calendarNowruz:'नवरोज़ — ईरान, अफ़ग़ानिस्तान और अन्य देशों में; लगभग 20–21 मार्च।',calendarHijri:'इस्लामी नववर्ष — 1 मुहर्रम; ग्रेगोरियन तारीख हर साल बदलती है।',calendarJewish:'रोश हशाना — यहूदी नववर्ष, ग्रेगोरियन कैलेंडर के अनुसार शरद ऋतु में।',calendarEthiopian:'इथियोपियाई नववर्ष — आमतौर पर 11 सितंबर, कभी-कभी 12 सितंबर।',calendarCaveat:'ये उत्सव 1 जनवरी की नागरिक उलटी गिनती से अलग हैं। परंपराएँ और छुट्टियाँ देश व समुदाय के अनुसार बदलती हैं।',calendarYearNote:'वर्षों की गिनती भी अलग हो सकती है: थाईलैंड में बौद्ध संवत (ग्रेगोरियन वर्ष +543) आम है; इथियोपियाई, हिब्रू और हिजरी कैलेंडर की अपनी वर्ष-गणना है। यह प्रोजेक्ट ग्रेगोरियन तारीखें दिखाता है।',geoNudgeTitle:'मुझे ग्लोब पर दिखाएँ?',geoNudgeText:'स्थान की अनुमति देना वैकल्पिक है।',allow:'अनुमति दें',aboutProject:'प्रोजेक्ट के बारे में',secretFound:'रहस्य मिल गया',secretText:'आपको एक छोटा ईस्टर एग मिला है। हर यात्रा का एक गुप्त रास्ता होता है।',visitShara:'marsenya.github.io पर जाएँ ↗',globeFallback:'3D ग्लोब लोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें।',deviceZone:'डिवाइस का समय',deviceTimeShort:'डिवाइस',target:'1 जनवरी',selected:'चुना गया स्थान',yourLocation:'आपका स्थान',random:'यादृच्छिक स्थान',placeFallback:'पृथ्वी पर एक बिंदु',noPlace:'स्थान का नाम उपलब्ध नहीं',geoDenied:'स्थान उपलब्ध नहीं। आप ग्लोब पर स्वयं स्थान चुन सकते हैं।',geoSuccess:'आपका स्थान ग्लोब पर दिखाया गया है।',geoUnsupported:'यह ब्राउज़र स्थान सुविधा का समर्थन नहीं करता।',timezoneError:'इस बिंदु का समय क्षेत्र निर्धारित नहीं किया जा सका।',lookupError:'समय क्षेत्र मिल गया, लेकिन स्थान का नाम उपलब्ध नहीं है।',musicOn:'संगीत चालू',musicOff:'संगीत बंद',worldNewYear:'नववर्ष की शुभकामनाएँ!',worldNewYearText:'पृथ्वी पर कहीं 1 जनवरी हो चुकी है।',selectedNewYear:'यहाँ नया साल आ गया!',selectedNewYearText:'इस स्थान पर 1 जनवरी हो चुकी है।',randomChosen:'यादृच्छिक बिंदु चुना गया',soundLabel:'संगीत चालू या बंद करें',geoError:'स्थान प्राप्त नहीं हो सका।',coords:'निर्देशांक'}
   };
 
-  let lang = 'ru';
+  const supportedLanguageCodes = Object.keys(i18n);
+  function detectInitialLanguage(){
+    try {
+      const saved = localStorage.getItem('nyg-language');
+      if (saved && supportedLanguageCodes.includes(saved)) return saved;
+    } catch (_) {}
+    const telegramCode = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code || '';
+    const browserCode = navigator.language || 'en';
+    const candidate = (telegramCode || browserCode).toLowerCase().split('-')[0];
+    return supportedLanguageCodes.includes(candidate) ? candidate : 'en';
+  }
+  let lang = detectInitialLanguage();
   let globe = null;
   let selectedPlace = null;
   let userMarker = null;
@@ -36,6 +47,7 @@
   function haptic(type='selection'){try{if(telegram&&telegram.HapticFeedback){if(type==='success')telegram.HapticFeedback.notificationOccurred('success');else telegram.HapticFeedback.selectionChanged()}}catch(_){}}
   function applyLanguage(next){
     lang = i18n[next] ? next : 'en';
+    try { localStorage.setItem('nyg-language', lang); } catch (_) {}
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     $('#languageSelect').value = lang;
@@ -201,7 +213,7 @@
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#secretOverlay').hidden=true;$('#geoNudge').hidden=true}});
   }
   function boot(){
-    setupTelegram();makeSnow();setupEvents();applyLanguage('ru');updateDeviceCountdown();updateCityTicker();initializeGlobe();
+    setupTelegram();makeSnow();setupEvents();applyLanguage(lang);updateDeviceCountdown();updateCityTicker();initializeGlobe();
     setInterval(()=>{updateDeviceCountdown();updateSelectedClock();updateCityTicker()},1000);
     scheduleWorldNotification();
     setTimeout(()=>{let dismissed=false;try{dismissed=sessionStorage.getItem('nyg-geo-dismissed')==='1'}catch(_){}if(!dismissed)$('#geoNudge').hidden=false},2400);
