@@ -188,7 +188,7 @@
   async function finishLoading(){const loader=$('#loader');if(loader.dataset.finished)return;loader.dataset.finished='1';try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1400))])}catch(_){}loader.classList.add('done');setTimeout(()=>loader.remove(),650)}
   function makeSnow(){if(reduceMotion)return;const layer=$('#snowLayer');const count=innerWidth<700?28:48;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['·','✧','❄'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*8)+'px';f.style.animationDuration=(13+Math.random()*18)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}}
 
-  function openDrawer(){const d=$('#infoDrawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#drawerBackdrop').hidden=false;haptic()}
+  function openDrawer(){showDrawerTab('about');const d=$('#infoDrawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#drawerBackdrop').hidden=false;haptic()}
   function closeDrawer(){const d=$('#infoDrawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');setTimeout(()=>$('#drawerBackdrop').hidden=true,380)}
   function setupTelegram(){if(!telegram)return;try{telegram.ready();telegram.expand();telegram.setHeaderColor('#090b18');telegram.setBackgroundColor('#090b18');if(telegram.disableVerticalSwipes)telegram.disableVerticalSwipes()}catch(e){console.info('Telegram WebApp bridge unavailable',e)}}
 
@@ -201,20 +201,62 @@
   let nextWorldEvent=nextWorldMidnight();
   function scheduleWorldNotification(){clearTimeout(worldEventTimer);const target=nextWorldEvent.time;const delay=Math.max(0,target-Date.now());if(!Number.isFinite(target))return;worldEventTimer=setTimeout(()=>{if(Date.now()<target-500){scheduleWorldNotification();return}const zone=nextWorldEvent.zone;notify(t('worldNewYear'),`${t('worldNewYearText')} · ${zone}`);lastWorldEvent=target;nextWorldEvent=nextWorldMidnight(new Date(Date.now()+1200));scheduleWorldNotification()},Math.min(delay,2147483000))}
 
+
+  const newsFeeds=[
+    {name:'Google News · Новый год',url:'https://news.google.com/rss/search?q=New+Year+celebrations+OR+New+Year+traditions+OR+holiday+season&hl=en-US&gl=US&ceid=US:en'},
+    {name:'Google News · Новый год (RU)',url:'https://news.google.com/rss/search?q=%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9+%D0%B3%D0%BE%D0%B4+OR+%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B5%D0%B5+%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BD%D0%B8%D0%B5&hl=ru&gl=RU&ceid=RU:ru'},
+    {name:'BBC · Culture',url:'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'}
+  ];
+  let newsLoaded=false,newsBusy=false;
+  function cleanNewsText(value){const d=document.createElement('div');d.innerHTML=value||'';return(d.textContent||'').replace(/\s+/g,' ').trim()}
+  function newsDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(locales[lang]||'en-US',{dateStyle:'medium',timeStyle:'short'}).format(d)}
+  async function loadNews(force=false){
+    if(newsBusy)return;newsBusy=true;const list=$('#newsList');if(!newsLoaded||force)list.innerHTML='<div class="news-loading">Ищем свежие публикации…</div>';
+    const all=[];
+    for(const feed of newsFeeds){
+      try{
+        const endpoint='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed.url);
+        const response=await fetch(endpoint,{cache:force?'no-store':'default',signal:AbortSignal.timeout(12000)});
+        if(!response.ok)throw new Error('RSS proxy '+response.status);
+        const payload=await response.json();if(payload.status!=='ok')throw new Error(payload.message||'RSS error');
+        for(const item of (payload.items||[]).slice(0,12)){
+          const title=cleanNewsText(item.title),description=cleanNewsText(item.description).slice(0,230);
+          if(!title||!item.link)continue;
+          all.push({title,description,url:item.link,source:feed.name,date:item.pubDate||''});
+        }
+      }catch(error){console.warn('News feed unavailable:',feed.name,error)}
+    }
+    const unique=Array.from(new Map(all.map(item=>[item.url,item])).values()).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,18);
+    if(unique.length){
+      list.innerHTML=unique.map(item=>`<article class="news-item"><div class="news-meta"><span>${escapeHtml(item.source)}</span><time>${escapeHtml(newsDate(item.date))}</time></div><h4>${escapeHtml(item.title)}</h4>${item.description?`<p>${escapeHtml(item.description)}</p>`:''}<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Читать у источника ↗</a></article>`).join('');
+      newsLoaded=true;
+    }else{
+      list.innerHTML='<div class="news-empty">Сейчас не удалось получить RSS-ленты. Попробуйте обновить позже — сайт продолжит работать.</div>';
+    }
+    newsBusy=false;
+  }
+  function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+  function showDrawerTab(tab){
+    const news=tab==='news';
+    $('#aboutTab').classList.toggle('active',!news);$('#newsTab').classList.toggle('active',news);
+    $('#aboutTab').setAttribute('aria-selected',String(!news));$('#newsTab').setAttribute('aria-selected',String(news));
+    ['.device-card','.explainer-card','.calendar-note','.drawer-footer'].forEach(sel=>$(sel).hidden=news);
+    $('#newsPanel').hidden=!news;if(news&&!newsLoaded)loadNews();
+  }
   function setupEvents(){
     $('#languageSelect').addEventListener('change',e=>{applyLanguage(e.target.value);if(selectedPlace)selectLocation(selectedPlace.lat,selectedPlace.lng,selectedPlace.source)});
     $('#locateButton').addEventListener('click',locateMe);$('#geoNudgeAllow').addEventListener('click',locateMe);$('#geoNudgeClose').addEventListener('click',()=>$('#geoNudge').hidden=true);$('#randomButton').addEventListener('click',randomPoint);$('#clearPlace').addEventListener('click',clearSelection);
     $('#zoomIn').addEventListener('click',()=>{if(globe){const p=globe.pointOfView();globe.pointOfView({...p,altitude:Math.max(.7,p.altitude*.76)},350)}});
     $('#zoomOut').addEventListener('click',()=>{if(globe){const p=globe.pointOfView();globe.pointOfView({...p,altitude:Math.min(4.8,p.altitude*1.3)},350)}});
     $('#resetGlobe').addEventListener('click',()=>{if(globe)globe.pointOfView({lat:18,lng:12,altitude:2.05},550)});
-    $('#openInfo').addEventListener('click',openDrawer);$('#closeInfo').addEventListener('click',closeDrawer);$('#drawerBackdrop').addEventListener('click',closeDrawer);
+    $('#openInfo').addEventListener('click',openDrawer);$('#aboutTab').addEventListener('click',()=>showDrawerTab('about'));$('#newsTab').addEventListener('click',()=>showDrawerTab('news'));$('#refreshNews').addEventListener('click',()=>loadNews(true));$('#closeInfo').addEventListener('click',closeDrawer);$('#drawerBackdrop').addEventListener('click',closeDrawer);
     $('#notificationClose').addEventListener('click',()=>$('#worldNotification').classList.remove('show'));
     $('#creatorLink').addEventListener('click',()=>{$('#secretOverlay').hidden=false;haptic()});$('#creatorLogo').addEventListener('error',()=>$('#creatorLogo').style.display='none');$('#closeSecret').addEventListener('click',()=>$('#secretOverlay').hidden=true);$('#secretOverlay').addEventListener('click',e=>{if(e.target===$('#secretOverlay'))$('#secretOverlay').hidden=true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#secretOverlay').hidden=true;$('#geoNudge').hidden=true}});
   }
   function boot(){
     setupTelegram();makeSnow();setupEvents();applyLanguage(lang);updateDeviceCountdown();updateCityTicker();initializeGlobe();
-    setInterval(()=>{updateDeviceCountdown();updateSelectedClock();updateCityTicker()},1000);
+    setInterval(()=>{updateDeviceCountdown();updateSelectedClock();updateCityTicker()},1000);setInterval(()=>{if(newsLoaded&&!$('#newsPanel').hidden)loadNews(true)},300000);
     scheduleWorldNotification();
     setTimeout(()=>{let dismissed=false;try{dismissed=sessionStorage.getItem('nyg-geo-dismissed')==='1'}catch(_){}if(!dismissed)$('#geoNudge').hidden=false},2400);
     $('#geoNudgeClose').addEventListener('click',()=>{try{sessionStorage.setItem('nyg-geo-dismissed','1')}catch(_){}});

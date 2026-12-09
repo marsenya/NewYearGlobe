@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111326">
-  <meta name="description" content="Интерактивный неоновый глобус: узнай, когда наступит Новый год в любой точке Земли.">
+  <meta name="description" content="Узнай, где на Земле уже наступил Новый год. Интерактивный 3D-глобус, обратный отсчёт, праздничные новости и десять языков.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://marsenya.github.io/NewYearGlobe/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NewYearGlobe — Новый год по всей Земле">
+  <meta property="og:description" content="Путешествуй по часовым поясам и встречай Новый год вместе со всем миром.">
+  <meta property="og:url" content="https://marsenya.github.io/NewYearGlobe/">
+  <meta property="og:image" content="https://marsenya.github.io/NewYearGlobe/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="dark">
   <title>NewYearGlobe — Новый год по всей Земле</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -17,7 +25,7 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-  <div class="space-bg" aria-hidden="true"><div class="nebula nebula-a"></div><div class="nebula nebula-b"></div><div class="starfield"></div><div class="snowfield" id="snowLayer"></div></div>
+  <div class="space-bg" aria-hidden="true"><div class="nebula nebula-a"></div><div class="nebula nebula-b"></div><div class="aurora aurora-one"></div><div class="aurora aurora-two"></div><div class="starfield"></div><div class="festive-orbit" aria-hidden="true">✦　❄　✧　✶　❄　✦</div><div class="snowfield" id="snowLayer"></div></div>
 
   <div class="loader" id="loader" role="status" aria-live="polite">
     <div class="loader-orbit"><span class="loader-core">NY</span><i></i><b></b></div>
@@ -76,7 +84,16 @@
   <aside class="info-drawer" id="infoDrawer" aria-hidden="true">
     <div class="drawer-handle"></div>
     <div class="drawer-header"><div><p class="drawer-kicker" data-i18n="drawerKicker">NEWYEAR GLOBE · ОТКРОЙ МИР</p><h2 data-i18n="drawerTitle">Новый год — <span>в своём времени</span></h2></div><button class="icon-button drawer-close" id="closeInfo" type="button" aria-label="Close">×</button></div>
+    <nav class="drawer-tabs" aria-label="Информация">
+      <button class="drawer-tab active" id="aboutTab" type="button" aria-selected="true">✦ О проекте</button>
+      <button class="drawer-tab" id="newsTab" type="button" aria-selected="false">📰 Новогодние новости <span class="news-live">LIVE</span></button>
+    </nav>
     <div class="drawer-content">
+      <section class="news-panel" id="newsPanel" hidden>
+        <div class="news-intro"><span class="news-pulse"></span><div><strong>Новости и вдохновение</strong><small>Свежие публикации из открытых RSS-лент · обновление каждые 5 минут</small></div><button id="refreshNews" type="button" aria-label="Обновить новости">↻</button></div>
+        <div class="news-list" id="newsList" aria-live="polite"><div class="news-loading">Загружаем свежие публикации…</div></div>
+        <p class="news-disclaimer">Материалы принадлежат их издателям. Заголовки и ссылки ведут к оригинальным публикациям. Лента зависит от доступности RSS и внешнего сервиса-посредника.</p>
+      </section>
       <section class="info-card device-card"><div class="info-card-icon">◷</div><div class="info-card-main"><small data-i18n="yourLocalTime">ВАШЕ ЛОКАЛЬНОЕ ВРЕМЯ</small><h3 id="drawerDeviceZone">—</h3><p data-i18n="deviceTimeNote">Этот отсчёт рассчитан по часам и часовому поясу устройства посетителя.</p></div><strong id="drawerDeviceYear">2027</strong></section>
       <section class="info-card explainer-card"><div class="info-card-icon">🌐</div><div class="info-card-main"><h3 data-i18n="waveTitle">Новый год движется волной</h3><p data-i18n="waveText">Из-за часовых поясов полночь наступает в разных точках Земли не одновременно. Выбери место на глобусе, чтобы увидеть его местное время и личный обратный отсчёт.</p></div></section>
       <section class="calendar-note"><div class="calendar-note-head"><span>✧</span><h3 data-i18n="calendarTitle">А если Новый год отмечают в другую дату?</h3></div><p data-i18n="calendarIntro">Основной таймер NewYearGlobe считает до 1 января по григорианскому календарю. Но в разных культурах есть и другие новогодние даты:</p><ul>
