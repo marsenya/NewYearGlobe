@@ -38,7 +38,7 @@
     <a class="brand" href="#" aria-label="NewYearGlobe"><span class="brand-orb">N<span>Y</span></span><span class="brand-name">NEWYEAR<span>GLOBE</span></span></a>
     <div class="top-countdown" aria-live="off">
       <span class="live-indicator"></span><span class="top-countdown-label" data-i18n="deviceCountdown">ДО НОВОГО ГОДА У ВАС</span>
-      <strong id="deviceTimer">000д&nbsp;00:00:00</strong>
+      <strong id="deviceTimer">00:00:00</strong>
       <small id="deviceZone">DEVICE TIME</small>
     </div>
     <div class="top-actions">
@@ -49,6 +49,7 @@
   <main class="stage" id="stage">
     <div class="stage-vignette" aria-hidden="true"></div>
     <div class="globe-wrap" id="globeWrap">
+      <canvas id="fireworksCanvas" class="fireworks-canvas" aria-hidden="true"></canvas>
       <div id="globeViz" class="globe-viz" role="application" aria-label="Interactive 3D Earth. Drag to rotate, pinch or scroll to zoom, tap to select a location."></div>
       <div class="globe-aura" aria-hidden="true"></div>
     </div>
@@ -71,7 +72,7 @@
       <div class="selected-metrics">
         <div><small data-i18n="localTime">МЕСТНОЕ ВРЕМЯ</small><strong id="placeLocalTime">--:--:--</strong></div>
         <div><small data-i18n="timeZone">ЧАСОВОЙ ПОЯС</small><strong id="placeTimezone">—</strong></div>
-        <div class="selected-count"><small data-i18n="untilMidnight">ДО 1 ЯНВАРЯ</small><strong id="placeTimer">000д 00:00:00</strong></div>
+        <div class="selected-count"><small data-i18n="untilMidnight">ДО 1 ЯНВАРЯ</small><strong id="placeTimer">00:00:00</strong></div>
       </div>
       <div class="selected-foot"><span id="placeCoords">—</span><span id="placeLoading" hidden data-i18n="lookup">Ищем название места…</span><span id="placeTarget"></span></div>
     </section>

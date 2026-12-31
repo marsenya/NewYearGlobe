@@ -70,7 +70,7 @@
     return new Date(guess);
   }
   function nextNewYear(timeZone,now=new Date()){const local=getZonedParts(now,timeZone);return zonedWallTimeToUtc({year:local.year+1,month:1,day:1,hour:0,minute:0,second:0},timeZone)}
-  function formatDuration(ms){const s=Math.max(0,Math.floor(ms/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;const unit={ru:'д',en:'d',es:'d',fr:'j',de:'T',pt:'d',zh:'天',ja:'日',ar:'ي',hi:'दि'}[lang]||'d';return `${new Intl.NumberFormat(locale()).format(d)}${unit} ${pad(h)}:${pad(m)}:${pad(sec)}`}
+  function formatDuration(ms){const s=Math.max(0,Math.floor(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return `${new Intl.NumberFormat(locale()).format(h)}:${pad(m)}:${pad(sec)}`}[lang]||'d';return `${new Intl.NumberFormat(locale()).format(d)}${unit} ${pad(h)}:${pad(m)}:${pad(sec)}`}
   function updateDeviceCountdown(){
     const now=new Date();const target=new Date(now.getFullYear()+1,0,1,0,0,0,0);$('#deviceTimer').textContent=formatDuration(target-now);$('#deviceZone').textContent=t('deviceTimeShort')+' · '+deviceZoneLabel();$('#drawerDeviceZone').textContent=deviceZoneLabel();$('#drawerDeviceYear').textContent=target.getFullYear();
   }
@@ -186,6 +186,37 @@
   }
   function globeFailed(){$('#globeFallback').hidden=false;$('#globeStatus').textContent=t('globeOffline');finishLoading()}
   async function finishLoading(){const loader=$('#loader');if(loader.dataset.finished)return;loader.dataset.finished='1';try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1400))])}catch(_){}loader.classList.add('done');setTimeout(()=>loader.remove(),650)}
+
+  // Fireworks appear while at least one tracked world time zone is already on January 1.
+  function setupFireworks(){
+    const canvas=$('#fireworksCanvas');if(!canvas)return;
+    const ctx=canvas.getContext('2d');if(!ctx)return;
+    if(reduceMotion)return;
+    let w=0,h=0,particles=[],lastBurst=0,raf=0;
+    const palette=['#ffe7a3','#ff7b9c','#9eeaff','#c8a7ff','#ffffff','#7cf2c5'];
+    function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+    function anyZoneCelebrating(){
+      const now=new Date();
+      return newYearCities.some(city=>{try{const p=getZonedParts(now,city.zone);return p.month===1&&p.day===1}catch(_){return false}});
+    }
+    function burst(){
+      // Keep bursts over the globe area, not over the fixed controls.
+      const cx=w*(.24+Math.random()*.52),cy=h*(.22+Math.random()*.48);
+      const color=palette[Math.floor(Math.random()*palette.length)];
+      const count=48+Math.floor(Math.random()*22);
+      for(let i=0;i<count;i++){const angle=Math.PI*2*i/count+(Math.random()-.5)*.12,speed=1.2+Math.random()*3.2;particles.push({x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:55+Math.random()*28,max:80,size:1+Math.random()*1.8,color})}
+    }
+    function frame(time){
+      ctx.clearRect(0,0,w,h);
+      if(anyZoneCelebrating()){
+        if(time-lastBurst>1050){burst();if(Math.random()>.45)burst();lastBurst=time}
+      }else{particles=[]}
+      particles=particles.filter(p=>p.life>0);
+      for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.018;p.vx*=.985;p.vy*=.985;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
+      ctx.globalAlpha=1;ctx.shadowBlur=0;raf=requestAnimationFrame(frame);
+    }
+    resize();window.addEventListener('resize',resize,{passive:true});raf=requestAnimationFrame(frame);
+  }
   function makeSnow(){if(reduceMotion)return;const layer=$('#snowLayer');const count=innerWidth<700?28:48;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['·','✧','❄'][Math.floor(Math.random()*3)];f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*8)+'px';f.style.animationDuration=(13+Math.random()*18)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}}
 
   function openDrawer(){showDrawerTab('about');const d=$('#infoDrawer');d.classList.add('open');d.setAttribute('aria-hidden','false');$('#drawerBackdrop').hidden=false;haptic()}
@@ -255,7 +286,7 @@
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('#secretOverlay').hidden=true;$('#geoNudge').hidden=true}});
   }
   function boot(){
-    setupTelegram();makeSnow();setupEvents();applyLanguage(lang);updateDeviceCountdown();updateCityTicker();initializeGlobe();
+    setupTelegram();makeSnow();setupFireworks();setupEvents();applyLanguage(lang);updateDeviceCountdown();updateCityTicker();initializeGlobe();
     setInterval(()=>{updateDeviceCountdown();updateSelectedClock();updateCityTicker()},1000);setInterval(()=>{if(newsLoaded&&!$('#newsPanel').hidden)loadNews(true)},300000);
     scheduleWorldNotification();
     setTimeout(()=>{let dismissed=false;try{dismissed=sessionStorage.getItem('nyg-geo-dismissed')==='1'}catch(_){}if(!dismissed)$('#geoNudge').hidden=false},2400);

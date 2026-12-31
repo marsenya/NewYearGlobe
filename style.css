@@ -124,3 +124,18 @@ html[dir="rtl"] .selected-foot,html[dir="rtl"] .drawer-content{text-align:right}
 .news-disclaimer{margin:0;color:var(--soft);font-size:8px;line-height:1.6}
 @media(max-width:600px){.festive-orbit{top:23%}.drawer-tabs{padding-left:16px;padding-right:16px}.drawer-tab{font-size:9px;padding:9px}.aurora{height:25vh;filter:blur(42px)}}
 @media(prefers-reduced-motion:reduce){.aurora,.festive-orbit,.brand-orb,.info-banner-icon,.news-pulse{animation:none!important}.snowflake{display:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Holiday atmosphere: glowing ornaments, subtle sparkle and location-triggered fireworks. */
+.fireworks-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+.globe-aura{filter:drop-shadow(0 0 22px rgba(255,194,111,.18))}
+.festive-orbit{color:rgba(255,220,157,.68);text-shadow:0 0 14px rgba(255,190,110,.55);animation:festiveDrift 18s linear infinite}
+@keyframes festiveDrift{from{transform:translateX(-2%) rotate(-2deg)}50%{transform:translateX(2%) rotate(2deg)}to{transform:translateX(-2%) rotate(-2deg)}}
+.top-countdown{border-color:rgba(255,204,130,.32);background:linear-gradient(120deg,rgba(43,24,52,.72),rgba(17,30,55,.7));box-shadow:0 0 24px rgba(255,177,91,.12),inset 0 0 18px rgba(255,210,145,.04)}
+.top-countdown .live-indicator{background:#ffd28a;box-shadow:0 0 12px #ffd28a}
+.top-countdown strong{color:#ffe8bc;text-shadow:0 0 12px rgba(255,196,112,.25)}
+.brand-orb{border-color:rgba(255,211,148,.65);color:#ffd28a;box-shadow:0 0 24px rgba(255,186,105,.2),inset 0 0 15px rgba(255,215,155,.12)}
+.map-action,.icon-button,.globe-controls button{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.map-action:hover,.icon-button:hover,.globe-controls button:hover{transform:translateY(-2px);border-color:rgba(255,210,145,.7);box-shadow:0 0 18px rgba(255,190,110,.16)}
+.selected-banner{border-color:rgba(255,206,140,.38);box-shadow:0 16px 55px rgba(0,0,0,.32),0 0 28px rgba(255,184,106,.1)}
+.snowflake{color:#fff4d9;text-shadow:0 0 8px rgba(255,255,255,.65)}
+@media(prefers-reduced-motion:reduce){.festive-orbit{animation:none}.map-action,.icon-button,.globe-controls button{transition:none}}
